@@ -388,12 +388,6 @@ sub handleFeed {
 		image => 'html/images/search.png',
 		type => 'outline',
 		items => [ {
-			name => cstring($client, 'PLUGIN_DEEZER_SMART_RADIO'),
-			type  => 'search',
-			url   => \&search,
-			# image => 'plugins/Deezer/html/smart_radio.png',
-			passthrough => [{ type => 'trackmix' }],
-		},{
 			name => cstring($client, 'PLAYLISTS'),
 			type  => 'search',
 			url   => \&search,
@@ -417,6 +411,12 @@ sub handleFeed {
 			url   => \&search,
 			# image => 'html/images/playall.png',
 			passthrough => [{ type => 'track' }],
+		},{
+			name => cstring($client, 'PLUGIN_DEEZER_SMART_RADIO'),
+			type  => 'search',
+			url   => \&search,
+			# image => 'plugins/Deezer/html/smart_radio.png',
+			passthrough => [{ type => 'trackmix' }],
 		},{
 			name => cstring($client, 'PLUGIN_PODCAST'),
 			type  => 'search',
