@@ -416,7 +416,7 @@ sub handleFeed {
 			type  => 'search',
 			url   => \&search,
 			# image => 'plugins/Deezer/html/smart_radio.png',
-			passthrough => [{ type => 'radio' }],
+			passthrough => [{ type => 'trackmix' }],
 		},{
 			name => cstring($client, 'PLUGIN_PODCAST'),
 			type  => 'search',
@@ -666,15 +666,35 @@ sub getPodcastEpisodes {
 sub search {
 	my ($client, $cb, $args, $params) = @_;
 
+	# Normalize search query and map 'trackmix' to a standard track search
 	$args->{search} ||= $params->{query};
-	$args->{type} = $params->{type};
+	my $isTrackMix = ($params->{type} && $params->{type} eq 'trackmix');
+	$args->{type} = $isTrackMix ? 'track' : $params->{type};
 	$args->{strict} = $params->{strict} || 'off';
 
 	getAPIHandler($client)->search(sub {
-		my $items = shift;
-		$items = [ map { renderItem($client, $_) } @$items ] if $items;
+		my $items = shift || [];
 
-		$cb->( { items => $items || [] } );
+		if ($isTrackMix) {
+			# Build playable radio stream entries for each matching track
+			$items = [ map {
+				{
+					name      => $_->{title} . ' - ' . $_->{artist}->{name},
+					line1     => $_->{title},
+					line2     => $_->{artist}->{name},
+					on_select => 'play',
+					type      => 'audio',
+					url       => "deezer://track/$_->{id}/radio.dzr",
+					play      => "deezer://track/$_->{id}/radio.dzr",
+					image     => $_->{cover},
+				}
+			} @$items ];
+		} else {
+			# Standard catalog item rendering
+			$items = [ map { renderItem($client, $_) } @$items ];
+		}
+
+		$cb->( { items => $items } );
 	}, $args);
 
 }

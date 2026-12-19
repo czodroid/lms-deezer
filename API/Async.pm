@@ -216,6 +216,22 @@ sub artistRelated {
 sub radioTracks {
 	my ($self, $cb, $path, $count) = @_;
 
+	# Track-inspired mix via internal gateway API
+	if ($path =~ m{^track/(\d+)/radio$}) {
+		my $trackId = $1;
+		return $self->gwCall( sub {
+			my $result = shift;
+			my $tracks = Plugins::Deezer::Custom::_cacheTrackMetadata($result->{results}->{data}) if $result && $result->{results};
+			$cb->($tracks || []);
+		}, {
+			method => 'song.getSearchTrackMix',
+		}, {
+			sng_id => $trackId,
+			start_with_input_track => 'false',
+		} );
+	}
+
+	# Default fallback to public REST API
 	$self->_get("/$path", sub {
 		my $radio = shift;
 		my $tracks = Plugins::Deezer::API->cacheTrackMetadata($radio->{data}) if $radio;
